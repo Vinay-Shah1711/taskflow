@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow</title>
+  <link rel="stylesheet" href="/stylesheet/style.css" />
+</head>
+<body>
+
+  <header>
+    <h1>TaskFlow</h1>
+    <p>Manage your tasks easily</p>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-box">
+      <span class="stat-num"><%= total %></span>
+      <span class="stat-label">Total</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num"><%= pending %></span>
+      <span class="stat-label">Pending</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num"><%= completed %></span>
+      <span class="stat-label">Done</span>
+    </div>
+  </div>
+
+  <!-- Add Task Form -->
+  <div class="container">
+    <h2>Add New Task</h2>
+    <form action="/add" method="POST" class="add-form">
+
+      <input
+        type="text"
+        name="title"
+        placeholder="Task title"
+        required
+      />
+
+      <textarea
+        name="description"
+        placeholder="Description (optional)"
+        rows="2"
+      ></textarea>
+
+      <div class="row">
+        <select name="priority">
+          <option value="low">Low Priority</option>
+          <option value="medium" selected>Medium Priority</option>
+          <option value="high">High Priority</option>
+        </select>
+        <button type="submit">+ Add Task</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Filter Buttons -->
+  <div class="container">
+    <div class="filters">
+      <a href="/?filter=all"       class="<%= filter === 'all'       ? 'active' : '' %>">All</a>
+      <a href="/?filter=pending"   class="<%= filter === 'pending'   ? 'active' : '' %>">Pending</a>
+      <a href="/?filter=completed" class="<%= filter === 'completed' ? 'active' : '' %>">Completed</a>
+    </div>
+  </div>
+
+  <!-- Task List -->
+  <div class="container">
+
+    <% if (tasks.length === 0) { %>
+      <p class="empty">No tasks found. Add one above!</p>
+    <% } %>
+
+    <% tasks.forEach(task => { %>
+
+      <div class="task-card <%= task.completed ? 'done' : '' %>">
+
+        <!-- Checkbox to toggle complete -->
+        <form action="/toggle/<%= task.id %>" method="POST" style="display:inline">
+          <button type="submit" class="toggle-btn">
+            <%= task.completed ? '☑' : '☐' %>
+          </button>
+        </form>
+
+        <!-- Task Info -->
+        <div class="task-info">
+          <p class="task-title <%= task.completed ? 'strike' : '' %>">
+            <%= task.title %>
+          </p>
+          <% if (task.description) { %>
+            <p class="task-desc"><%= task.description %></p>
+          <% } %>
+          <div class="task-meta">
+            <span class="badge badge-<%= task.priority %>"><%= task.priority %></span>
+            <span class="date">📅 <%= task.createdAt %></span>
+          </div>
+        </div>
+
+        <!-- Edit & Delete -->
+        <div class="task-btns">
+          <a href="/edit/<%= task.id %>" class="btn-edit">Edit</a>
+          <form action="/delete/<%= task.id %>" method="POST" style="display:inline"
+                onsubmit="return confirm('Delete this task?')">
+            <button type="submit" class="btn-delete">Delete</button>
+          </form>
+        </div>
+
+      </div>
+
+    <% }) %>
+
+  </div>
+
+  <footer>
+    <p>Built with Node.js | Express | EJS | JSON Storage</p>
+  </footer>
+
+  <script src="/scripts/main.js"></script>
+</body>
+</html>
